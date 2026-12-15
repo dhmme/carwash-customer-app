@@ -376,6 +376,7 @@ class _ManagerPageState extends State<ManagerPage> {
       ('طلبات اليوم', stats['today_total'], Icons.today),
       ('قيد التنفيذ', stats['today_active'], Icons.pending_actions),
       ('مكتملة اليوم', stats['today_completed'], Icons.task_alt),
+      ('غسلات السيارات المكتملة هذا الشهر', stats['month_completed_car_washes'] ?? '—', Icons.local_car_wash),
       ('إيراد اليوم', '${stats['today_revenue']} ر.س', Icons.payments),
       ('إيراد الشهر', '${stats['month_revenue']} ر.س', Icons.trending_up),
       ('العملاء', stats['customers'], Icons.people),
