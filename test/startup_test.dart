@@ -250,6 +250,7 @@ void main() {
       expect(find.text('تسجيل الدخول مجددًا'), findsOneWidget);
       await tester.tap(find.text('تسجيل الدخول مجددًا'));
       await tester.pumpAndSettle();
+      expect(Session.refreshToken, isNull);
       expect(find.text('تسجيل الدخول'), findsOneWidget);
       expect(Session.isAuthenticated, isFalse);
       expect(await const FlutterSecureStorage().read(key: 'refresh_token'), isNull);
