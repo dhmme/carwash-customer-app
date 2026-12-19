@@ -137,7 +137,7 @@ void main() {
   testWidgets(
     'restored session opens deferred home and logout returns to login',
     (tester) async {
-      tester.view.physicalSize = const Size(390, 844);
+      tester.view.physicalSize = const Size(1200, 900);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
@@ -166,8 +166,9 @@ void main() {
               200,
             );
           }
-          if (request.url.path.endsWith('/logout/'))
+          if (request.url.path.endsWith('/logout/')) {
             return http.Response('', 204);
+          }
           return http.Response('[]', 200);
         }),
       );
