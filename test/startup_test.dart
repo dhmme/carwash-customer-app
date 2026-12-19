@@ -240,4 +240,22 @@ void main() {
     }));
   });
 
+
+  testWidgets('failed startup can return to login without deleting other settings', (tester) async {
+    savedSession();
+    await const FlutterSecureStorage().write(key: 'unrelated-setting', value: 'keep');
+    await http.runWithClient(() async {
+      await tester.pumpWidget(const CustomerApp());
+      await tester.pumpAndSettle();
+      expect(find.text('تسجيل الدخول مجددًا'), findsOneWidget);
+      await tester.tap(find.text('تسجيل الدخول مجددًا'));
+      await tester.pumpAndSettle();
+      expect(find.text('تسجيل الدخول'), findsOneWidget);
+      expect(Session.isAuthenticated, isFalse);
+      expect(await const FlutterSecureStorage().read(key: 'refresh_token'), isNull);
+      expect(await const FlutterSecureStorage().read(key: 'unrelated-setting'), 'keep');
+      await tester.pumpWidget(const SizedBox());
+    }, () => MockClient((request) async => http.Response('', 503)));
+  });
+
 }

@@ -53,7 +53,25 @@ class _CustomerAppState extends State<CustomerApp> {
     if (mounted) setState(() {});
   }
 
-  Widget _loading({String? error, VoidCallback? retry}) => Scaffold(
+  Future<void> _restartSignIn(BuildContext context) async {
+    try {
+      // Remove only this device's authentication keys, never account data.
+      await Session.clear();
+      if (mounted) setState(() => _sessionLoad = Future<void>.value());
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('تعذر إعادة تسجيل الدخول. تحقق من السماح بتخزين بيانات الموقع.')),
+        );
+      }
+    }
+  }
+
+  Widget _loading({
+    String? error,
+    VoidCallback? retry,
+    VoidCallback? signIn,
+  }) => Scaffold(
     body: Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -69,6 +87,11 @@ class _CustomerAppState extends State<CustomerApp> {
                 onPressed: retry,
                 child: const Text('إعادة المحاولة'),
               ),
+              if (signIn != null)
+                TextButton(
+                  onPressed: signIn,
+                  child: const Text('تسجيل الدخول مجددًا'),
+                ),
             ],
           ],
         ),
@@ -101,7 +124,8 @@ class _CustomerAppState extends State<CustomerApp> {
       builder: (context, snapshot) {
         if (snapshot.hasError) {
           return _loading(
-            error: 'تعذر التحقق من تسجيل الدخول. تحقق من الاتصال وحاول مجددًا.',
+            error: 'تعذر استعادة تسجيل الدخول. أعد المحاولة، أو سجّل الدخول مجددًا.',
+            signIn: () => _restartSignIn(context),
             retry: () => setState(() {
               _sessionLoad = Session.restore(retryOnTemporaryFailure: true);
             }),
