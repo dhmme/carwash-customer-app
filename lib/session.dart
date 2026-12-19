@@ -3,6 +3,10 @@ import 'dart:convert';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 
+class SessionRestoreException implements Exception {
+  const SessionRestoreException();
+}
+
 class Session {
   static const _accessKey = 'access_token';
   static const _refreshKey = 'refresh_token';
@@ -11,6 +15,7 @@ class Session {
   static String? accessToken;
   static String? refreshToken;
   static Future<bool>? _refreshInProgress;
+  static bool _temporaryRefreshFailure = false;
   static Future<void> Function()? onUnauthorized;
 
   static Future<void> load() async {
@@ -21,13 +26,22 @@ class Session {
   /// Restores a persisted session only when the server can renew it.
   /// This prevents an expired token saved by Safari from leaving the app in a
   /// half-signed-in state where authenticated actions silently fail.
-  static Future<void> restore() async {
+  static Future<void> restore({bool retryOnTemporaryFailure = false}) async {
     await load();
     if (refreshToken == null) {
       if (accessToken != null) await clear();
       return;
     }
-    if (!await refresh()) await clear();
+    final restored = await refresh(
+      timeout: retryOnTemporaryFailure ? const Duration(seconds: 8) : null,
+    );
+    if (!restored) {
+      if (retryOnTemporaryFailure && _temporaryRefreshFailure) {
+        // A network outage must not erase a customer's saved session.
+        throw const SessionRestoreException();
+      }
+      await clear();
+    }
   }
 
   static Future<void> saveTokens(String access, String refresh) async {
@@ -54,10 +68,10 @@ class Session {
     await onUnauthorized?.call();
   }
 
-  static Future<bool> refresh() async {
+  static Future<bool> refresh({Duration? timeout}) async {
     final existing = _refreshInProgress;
     if (existing != null) return existing;
-    final operation = _performRefresh();
+    final operation = _performRefresh(timeout: timeout);
     _refreshInProgress = operation;
     try {
       return await operation;
@@ -66,22 +80,37 @@ class Session {
     }
   }
 
-  static Future<bool> _performRefresh() async {
+  static Future<bool> _performRefresh({Duration? timeout}) async {
+    _temporaryRefreshFailure = false;
     final currentRefresh = refreshToken;
     if (currentRefresh == null) return false;
     try {
-      final response = await http.post(
+      final pending = http.post(
         Uri.parse('$_baseUrl/api/auth/refresh/'),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({'refresh': currentRefresh}),
       );
-      if (response.statusCode != 200) return false;
+      final response = timeout == null
+          ? await pending
+          : await pending.timeout(timeout);
+      if (response.statusCode != 200) {
+        _temporaryRefreshFailure = ![
+          400,
+          401,
+          403,
+        ].contains(response.statusCode);
+        return false;
+      }
       final data = jsonDecode(response.body) as Map<String, dynamic>;
       final access = data['access']?.toString();
-      if (access == null) return false;
+      if (access == null || access.isEmpty) {
+        _temporaryRefreshFailure = true;
+        return false;
+      }
       await saveTokens(access, data['refresh']?.toString() ?? currentRefresh);
       return true;
     } catch (_) {
+      _temporaryRefreshFailure = true;
       return false;
     }
   }
