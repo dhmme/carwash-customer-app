@@ -137,6 +137,10 @@ void main() {
   testWidgets(
     'restored session opens deferred home and logout returns to login',
     (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
       savedSession();
       var refreshCalls = 0;
       await http.runWithClient(
