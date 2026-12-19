@@ -64,7 +64,7 @@
     // Flutter's generated service worker can keep an older release active on
     // mobile browsers. Code Care is an online-only app, so remove legacy
     // registrations and caches before booting the current release.
-    const releaseVersion = '794fc44837ceab038bc394fb0378b87a61b63e17';
+    const releaseVersion = '29ec664583f535140b7fc534bf90d710737653c6';
     const recoveryAttemptKey = 'code-care-recovery-attempt';
     const browserStateResetKey = 'code-care-browser-state-reset';
     let flutterStarted = false;
@@ -208,32 +208,26 @@
       return false;
     };
 
-    // Safari can occasionally leave Cache Storage or Service Worker promises
-    // pending. Never let cache cleanup prevent the Flutter app from starting.
-    Promise.race([
-      clearLegacyFlutterCache(),
-      new Promise((resolve) => setTimeout(() => resolve(false), 1500)),
-    ])
-      .then((reloading) => {
-        if (reloading) return;
-        if (navigator.serviceWorker?.controller) {
-          recoverApp(true);
-          return;
-        }
-        loadFlutter();
-      })
-      .catch(() => {
-        if (navigator.serviceWorker?.controller) {
-          recoverApp(true);
-          return;
-        }
-        loadFlutter();
-      });
-    // Only use the timeout fallback when this page is not controlled by an
-    // old worker. Starting Flutter while that worker is still active is what
-    // caused mixed-release blank screens.
+    // New visits have no legacy worker: start downloading Flutter immediately
+    // and clean up old registrations/caches in the background. A controlled
+    // visit still follows the guarded recovery path to avoid mixed releases.
     if (!navigator.serviceWorker?.controller) {
-      setTimeout(loadFlutter, 2500);
+      loadFlutter();
+      clearLegacyFlutterCache().catch(() => {});
+    } else {
+      Promise.race([
+        clearLegacyFlutterCache(),
+        new Promise((resolve) => setTimeout(() => resolve(false), 1500)),
+      ])
+        .then((reloading) => {
+          if (reloading) return;
+          if (navigator.serviceWorker?.controller) {
+            recoverApp(true);
+            return;
+          }
+          loadFlutter();
+        })
+        .catch(() => recoverApp(true));
     }
   </script>
 </body>
