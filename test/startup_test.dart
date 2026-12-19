@@ -193,4 +193,51 @@ void main() {
       }, () => MockClient((request) => response.future));
     },
   );
+
+  testWidgets('saved session survives a response slower than eight seconds', (tester) async {
+    tester.view.physicalSize = const Size(1200, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    savedSession();
+    final response = Completer<http.Response>();
+    await http.runWithClient(() async {
+      await tester.pumpWidget(const CustomerApp());
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 9));
+      expect(find.text('إعادة المحاولة'), findsNothing);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      response.complete(http.Response(jsonEncode({'access': 'renewed-access', 'refresh': 'renewed-refresh'}), 200));
+      await tester.pumpAndSettle();
+      expect(find.text('الرئيسية'), findsOneWidget);
+      expect(Session.refreshToken, 'renewed-refresh');
+      await tester.pumpWidget(const SizedBox());
+    }, () => MockClient((request) => request.url.path.endsWith('/refresh/') ? response.future : Future.value(http.Response('[]', 200))));
+  });
+
+  testWidgets('startup retry recovers after a temporary error', (tester) async {
+    tester.view.physicalSize = const Size(1200, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    savedSession();
+    var attempts = 0;
+    await http.runWithClient(() async {
+      await tester.pumpWidget(const CustomerApp());
+      await tester.pumpAndSettle();
+      expect(find.text('إعادة المحاولة'), findsOneWidget);
+      expect(Session.refreshToken, 'old-refresh');
+      await tester.tap(find.text('إعادة المحاولة'));
+      await tester.pumpAndSettle();
+      expect(find.text('الرئيسية'), findsOneWidget);
+      expect(attempts, 2);
+      await tester.pumpWidget(const SizedBox());
+    }, () => MockClient((request) async {
+      if (!request.url.path.endsWith('/refresh/')) return http.Response('[]', 200);
+      attempts++;
+      if (attempts == 1) return http.Response('', 503);
+      return http.Response(jsonEncode({'access': 'renewed-access', 'refresh': 'renewed-refresh'}), 200);
+    }));
+  });
+
 }

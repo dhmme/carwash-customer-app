@@ -33,7 +33,8 @@ class Session {
       return;
     }
     final restored = await refresh(
-      timeout: retryOnTemporaryFailure ? const Duration(seconds: 8) : null,
+      // Startup must tolerate a slow mobile connection or backend wake-up.
+      timeout: retryOnTemporaryFailure ? const Duration(seconds: 60) : null,
     );
     if (!restored) {
       if (retryOnTemporaryFailure && _temporaryRefreshFailure) {
