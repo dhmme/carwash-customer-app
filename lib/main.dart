@@ -56,7 +56,10 @@ class _CustomerAppState extends State<CustomerApp> {
   void _restartSignIn() {
     // Let the startup FutureBuilder observe the whole reset operation.
     // Only device authentication keys are removed; account data is untouched.
-    setState(() => _sessionLoad = Session.clear());
+    final reset = Session.clear();
+    setState(() {
+      _sessionLoad = reset;
+    });
   }
 
   Widget _loading({
@@ -98,7 +101,12 @@ class _CustomerAppState extends State<CustomerApp> {
       if (snapshot.hasError) {
         return _loading(
           error: 'تعذر تحميل الصفحة. تحقق من الاتصال وحاول مجددًا.',
-          retry: () => setState(() => _homeLibraryLoad = home.loadLibrary()),
+          retry: () {
+            final load = home.loadLibrary();
+            setState(() {
+              _homeLibraryLoad = load;
+            });
+          },
         );
       }
       if (snapshot.connectionState != ConnectionState.done) return _loading();
