@@ -15,6 +15,7 @@ import '../app_theme.dart';
 import '../session.dart';
 import '../widgets/legal_footer.dart';
 import '../widgets/pending_payment_notice.dart';
+import '../widgets/gift_inbox_notice.dart';
 
 class CustomerHomePage extends StatelessWidget {
   static const supportWhatsApp = '966539853212';
@@ -29,7 +30,7 @@ class CustomerHomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = [
-      _Item('الإهداء', 'أهدِ غسلة أو باقة', Icons.card_giftcard, AppColors.cerulean, () => _open(context, GiftsPage(baseUrl: baseUrl, initialCode: Uri.base.queryParameters['gift'] ?? ''))),
+      _Item('الإهداء', 'أهدِ غسلة أو باقة', Icons.card_giftcard, AppColors.cerulean, () => _open(context, GiftsPage(baseUrl: baseUrl))),
       _Item(
         'طلب الخدمات',
         'احجز خدمة جديدة',
@@ -90,8 +91,7 @@ class CustomerHomePage extends StatelessWidget {
         body: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            if ((Uri.base.queryParameters['gift'] ?? '').isNotEmpty)
-              Card(child: ListTile(leading: const Icon(Icons.card_giftcard), title: const Text('وصلتك هدية من Code Care'), trailing: TextButton(onPressed: () => _open(context, GiftsPage(baseUrl: baseUrl, initialCode: Uri.base.queryParameters['gift']!)), child: const Text('عرض الهدية')))),
+            GiftInboxNotice(baseUrl: baseUrl, token: Uri.base.queryParameters['gift'] ?? ''),
             PendingPaymentNotice(baseUrl: baseUrl),
             Container(
               padding: const EdgeInsets.all(22),
