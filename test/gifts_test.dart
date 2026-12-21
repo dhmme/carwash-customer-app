@@ -20,7 +20,7 @@ void main() {
     await http.runWithClient(() async {
       await tester.pumpWidget(const MaterialApp(home: GiftsPage(baseUrl: 'https://example.com')));
       await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(find.text('إكمال الدفع'), 300);
+      await tester.scrollUntilVisible(find.text('إكمال الدفع'), 300, scrollable: find.byType(Scrollable).first);
       expect(find.text('إكمال الدفع'), findsOneWidget);
       expect(find.text('مشاركة بواتساب'), findsNothing);
       expect(find.text('نسخ الرسالة'), findsNothing);
@@ -30,7 +30,7 @@ void main() {
     await http.runWithClient(() async {
       await tester.pumpWidget(const MaterialApp(home: GiftsPage(baseUrl: 'https://example.com')));
       await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(find.text('مشاركة بواتساب'), 300);
+      await tester.scrollUntilVisible(find.text('مشاركة بواتساب'), 300, scrollable: find.byType(Scrollable).first);
       expect(find.text('مشاركة بواتساب'), findsOneWidget);
       expect(find.text('نسخ الرسالة'), findsOneWidget);
       expect(find.text('إكمال الدفع'), findsNothing);
