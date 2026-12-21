@@ -222,11 +222,14 @@ class _PackagesPageState extends State<PackagesPage> {
               ? TextButton(onPressed: () => refundPackage(p), child: Text(p['status'] == 'refund_pending' ? 'تحقق من الاسترجاع' : 'استرجاع الباقة'))
               : null,
       title: Text(p['plan_name'].toString()),
-      subtitle: Text(p['status'] == 'pending'
+      subtitle: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        if (p['is_gift'] == true) Text((p['gift_sender_name']?.toString() ?? '').isEmpty ? 'هدية' : 'هدية من ${p['gift_sender_name']}'),
+        Text(p['status'] == 'pending'
           ? (p['payment_method'] == 'online' ? 'بانتظار إكمال الدفع؛ لم تتفعّل الباقة بعد' : 'طلب الباقة بانتظار الاعتماد')
           : p['status'] == 'refund_pending'
               ? 'طلب الاسترجاع قيد التحقق؛ الباقة غير متاحة للاستخدام حاليًا'
               : 'متبقي ${p['remaining_washes']} غسلات\nصالحة حتى: ${p['expires_at']?.toString().split('T').first ?? '-'}'),
+      ]),
     ),
   );
 
@@ -243,7 +246,7 @@ class _PackagesPageState extends State<PackagesPage> {
                 padding: const EdgeInsets.all(16),
                 children: [
                   const Text(
-                    'باقاتي',
+                    'باقاتي السارية',
                     style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                   ),
                   if (activeOwned.isEmpty)

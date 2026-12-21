@@ -75,7 +75,7 @@ void main() {
       await tester.pumpWidget(const MaterialApp(home: Scaffold(body: GiftInboxNotice(baseUrl: 'https://example.com', token: token))));
       await tester.pumpAndSettle();
       expect(posts, ['/api/gifts/$token/claim/']);
-      expect(find.text('عندك هدية في حسابك 🎁'), findsOneWidget);
+      expect(find.text('وصلتك هدية من محمد 🎁'), findsOneWidget);
       expect(find.text('إضافة الهدية لحسابي'), findsNothing);
       await tester.pumpWidget(const SizedBox());
     }, () => MockClient((req) async {
@@ -89,7 +89,7 @@ void main() {
       await tester.pumpWidget(const MaterialApp(home: Scaffold(body: GiftInboxNotice(baseUrl: 'https://example.com', token: token))));
       await tester.pumpAndSettle();
       expect(find.text('ادخل بحساب رقم الجوال الذي أُرسلت له الهدية.'), findsOneWidget);
-      expect(find.text('عندك هدية في حسابك 🎁'), findsNothing);
+      expect(find.text('وصلتك هدية من محمد 🎁'), findsNothing);
       await tester.pumpWidget(const SizedBox());
     }, () => MockClient((req) async => jsonResponse({'detail': 'ادخل بحساب رقم الجوال الذي أُرسلت له الهدية.'}, 403)));
   });
