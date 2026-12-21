@@ -215,10 +215,10 @@ class _PackagesPageState extends State<PackagesPage> {
 
   Widget ownedPackageCard(Map<String, dynamic> p) => Card(
     child: ListTile(
-      leading: const Icon(Icons.confirmation_number),
+      leading: Icon(p['is_gift'] == true ? Icons.card_giftcard : Icons.confirmation_number),
       trailing: (p['payment_checkout_url']?.toString() ?? '').isNotEmpty
           ? TextButton(onPressed: () => openCheckout(p['payment_checkout_url'].toString()), child: const Text('إكمال الدفع'))
-          : p['payment_method'] == 'online' && ['active', 'refund_pending'].contains(p['status'])
+          : p['is_gift'] != true && p['payment_method'] == 'online' && ['active', 'refund_pending'].contains(p['status'])
               ? TextButton(onPressed: () => refundPackage(p), child: Text(p['status'] == 'refund_pending' ? 'تحقق من الاسترجاع' : 'استرجاع الباقة'))
               : null,
       title: Text(p['plan_name'].toString()),

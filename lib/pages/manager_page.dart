@@ -10,6 +10,7 @@ import '../widgets/manager_worker_bonuses.dart';
 import '../session.dart';
 import 'customer_packages_manager_page.dart';
 import 'manager_packages_page.dart';
+import 'gifts_page.dart';
 
 const baseUrl = 'https://carwash-backend-2yz2.onrender.com';
 
@@ -248,6 +249,7 @@ class _ManagerPageState extends State<ManagerPage> {
         foregroundColor: AppColors.text,
         title: Text(titles[tab]),
         actions: [
+          IconButton(tooltip: 'الهدايا', onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const GiftsPage(baseUrl: baseUrl, manager: true))), icon: const Icon(Icons.card_giftcard)),
           IconButton(onPressed: loadAll, icon: const Icon(Icons.refresh)),
           IconButton(
             onPressed: widget.onLogout,
