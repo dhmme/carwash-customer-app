@@ -5,6 +5,8 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:carwash_app/pages/gifts_page.dart';
 
+http.Response jsonResponse(Object data) => http.Response(jsonEncode(data), 200, headers: {'content-type': 'application/json; charset=utf-8'});
+
 void main() {
   final token = '12345678-1234-1234-1234-123456789012';
   Map<String, dynamic> gift(String status) => {
@@ -22,7 +24,7 @@ void main() {
       expect(find.text('إكمال الدفع'), findsOneWidget);
       expect(find.text('مشاركة بواتساب'), findsNothing);
       expect(find.text('نسخ الرسالة'), findsNothing);
-    }, () => MockClient((req) async => http.Response(jsonEncode(req.url.path.endsWith('/catalog/') ? {'available': false} : [gift('pending')]), 200)));
+    }, () => MockClient((req) async => jsonResponse(req.url.path.endsWith('/catalog/') ? {'available': false} : [gift('pending')])));
   });
   testWidgets('paid gift offers manual sharing', (tester) async {
     await http.runWithClient(() async {
@@ -32,7 +34,7 @@ void main() {
       expect(find.text('مشاركة بواتساب'), findsOneWidget);
       expect(find.text('نسخ الرسالة'), findsOneWidget);
       expect(find.text('إكمال الدفع'), findsNothing);
-    }, () => MockClient((req) async => http.Response(jsonEncode(req.url.path.endsWith('/catalog/') ? {'available': false} : [gift('ready')]), 200)));
+    }, () => MockClient((req) async => jsonResponse(req.url.path.endsWith('/catalog/') ? {'available': false} : [gift('ready')])));
   });
   testWidgets('gift link requires explicit preview and claim, with no automatic booking', (tester) async {
     final posts = <String>[];
@@ -53,7 +55,7 @@ void main() {
         return http.Response(jsonEncode({'detail': 'تم تفعيل الهدية'}), 200, headers: {'content-type': 'application/json; charset=utf-8'});
       }
       if (req.url.path.endsWith('/catalog/')) return http.Response('{"available":false}', 200);
-      if (req.url.path.endsWith('/$token/')) return http.Response(jsonEncode(gift('ready')), 200);
+      if (req.url.path.endsWith('/$token/')) return jsonResponse(gift('ready'));
       return http.Response('[]', 200);
     }));
   });
